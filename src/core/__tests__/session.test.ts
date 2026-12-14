@@ -1,5 +1,4 @@
-import { offset } from '../../test/helpers';
-import { buildRoad } from '../../test/helpers';
+import { buildRoad, offset } from '../../test/helpers';
 import { generatePacenotes } from '../pacenotes';
 import { buildPath } from '../path';
 import { createSession, type Fix, type SessionEvent } from '../session';

@@ -34,7 +34,7 @@ export function useRouteDraft(initialStops: LatLon[] = [], initialRoute: LatLon[
   const [stops, setStopsState] = useState<LatLon[]>(initialStops);
   const [routes, setRoutes] = useState<RoutedRoute[]>([]);
   const [selected, setSelected] = useState(0);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(initialStops.length >= 2);
   const [searching, setSearching] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const requestId = useRef(0);
@@ -50,6 +50,12 @@ export function useRouteDraft(initialStops: LatLon[] = [], initialRoute: LatLon[
   const setStops = useCallback((next: LatLon[], preferredAlternative?: number) => {
     preferred.current = preferredAlternative;
     savedPending.current = null; // they changed the stops: the saved road no longer applies
+    requestId.current++; // drop the calculation in progress, if any
+    const routable = next.length >= 2;
+    if (!routable) setRoutes([]);
+    setLoading(routable);
+    setSearching(false);
+    setError(null);
     setStopsState(next);
   }, []);
 
@@ -59,17 +65,10 @@ export function useRouteDraft(initialStops: LatLon[] = [], initialRoute: LatLon[
   }, []);
 
   useEffect(() => {
-    if (stops.length < 2) {
-      setRoutes([]);
-      setError(null);
-      return;
-    }
+    if (stops.length < 2) return;
     const id = ++requestId.current;
     const cancelled = () => id !== requestId.current;
     userPicked.current = false;
-    setLoading(true);
-    setSearching(false);
-    setError(null);
 
     /** Best match for the road the user had, among `list`. */
     const follow = (list: RoutedRoute[]) =>
