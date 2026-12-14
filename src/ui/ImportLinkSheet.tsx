@@ -17,8 +17,8 @@ import { extractUrl } from '../core/importLink';
 import { currentLocation } from '../data/location';
 import { requestFromSharedText, resolveStops } from '../data/routing';
 import type { StageSource } from '../data/stageStore';
-import { Header, PrimaryButton, SecondaryButton } from './kit';
-import { colors, radius, themed } from './theme';
+import { Header, PrimaryButton, SecondaryButton, sheetStyles } from './kit';
+import { colors, font, radius, size, space, themed } from './theme';
 
 interface Props {
   visible: boolean;
@@ -63,9 +63,9 @@ export function ImportLinkSheet({ visible, onClose, onImported }: Props) {
 
   return (
     <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
-      <KeyboardAvoidingView style={styles.backdrop} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+      <KeyboardAvoidingView style={sheetStyles.backdrop} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <Pressable style={StyleSheet.absoluteFill} onPress={onClose} />
-        <View style={styles.sheet}>
+        <View style={[sheetStyles.sheet, styles.content]}>
           <Header title="Importar ruta" />
           <Text style={styles.help}>
             En Google Maps calcula la ruta, pulsa «Compartir» y copia el enlace. También vale un enlace de Waze (solo
@@ -90,11 +90,11 @@ export function ImportLinkSheet({ visible, onClose, onImported }: Props) {
               onPress={() => Clipboard.getStringAsync().then(setText)}
             />
             {busy ? (
-              <View style={[styles.busy]}>
-                <ActivityIndicator color={colors.onInk} />
+              <View style={styles.busy}>
+                <ActivityIndicator color={colors.accent} />
               </View>
             ) : (
-              <PrimaryButton title="Importar" onPress={submit} disabled={!text} style={{ flex: 1, height: 52 }} />
+              <PrimaryButton title="Importar" onPress={submit} disabled={!text} style={{ flex: 1 }} />
             )}
           </View>
           <Text style={styles.note}>
@@ -109,39 +109,23 @@ export function ImportLinkSheet({ visible, onClose, onImported }: Props) {
 
 const styles = themed(() =>
   StyleSheet.create({
-    backdrop: { flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(0,0,0,0.45)' },
-    sheet: {
-      backgroundColor: colors.card,
-      paddingTop: 20,
-      paddingHorizontal: 20,
-      paddingBottom: 36,
-      borderTopLeftRadius: 28,
-      borderTopRightRadius: 28,
-      gap: 14,
-    },
-    help: { color: colors.inkSoft, fontSize: 14, lineHeight: 20 },
+    content: { paddingHorizontal: space.m, gap: space.m },
+    help: { ...font.regular, color: colors.text, fontSize: size.s, lineHeight: 20 },
     input: {
-      minHeight: 76,
-      color: colors.ink,
-      backgroundColor: colors.card,
-      borderRadius: radius.button,
-      borderWidth: 1.5,
-      borderStyle: 'dotted',
-      borderColor: colors.dots,
-      padding: 14,
-      fontSize: 14,
+      ...font.mono,
+      minHeight: 80,
+      color: colors.text,
+      backgroundColor: colors.surface,
+      borderRadius: radius.s,
+      borderWidth: 1,
+      borderColor: colors.border,
+      padding: space.m,
+      fontSize: size.s,
       textAlignVertical: 'top',
     },
-    error: { color: colors.danger, fontSize: 14 },
-    row: { flexDirection: 'row', gap: 12 },
-    busy: {
-      flex: 1,
-      height: 52,
-      borderRadius: radius.button,
-      backgroundColor: colors.ink,
-      alignItems: 'center',
-      justifyContent: 'center',
-    },
-    note: { color: colors.muted, fontSize: 12, lineHeight: 17 },
+    error: { ...font.regular, color: colors.danger, fontSize: size.s },
+    row: { flexDirection: 'row', gap: space.s },
+    busy: { flex: 1, height: 48, alignItems: 'center', justifyContent: 'center' },
+    note: { ...font.regular, color: colors.muted, fontSize: size.xs, lineHeight: 16 },
   }),
 );

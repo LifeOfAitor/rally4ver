@@ -3,32 +3,33 @@ import type { ComponentProps } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { colors, themed } from './theme';
+import { colors, font, size, space, themed } from './theme';
 
 export type Tab = 'tramos' | 'tiempos' | 'ajustes';
 
 const TABS: { key: Tab; label: string; icon: ComponentProps<typeof Ionicons>['name'] }[] = [
-  { key: 'tramos', label: 'TRAMOS', icon: 'flag-outline' },
-  { key: 'tiempos', label: 'TIEMPOS', icon: 'stats-chart-outline' },
-  { key: 'ajustes', label: 'AJUSTES', icon: 'options-outline' },
+  { key: 'tramos', label: 'Tramos', icon: 'flag-outline' },
+  { key: 'tiempos', label: 'Tiempos', icon: 'stats-chart-outline' },
+  { key: 'ajustes', label: 'Ajustes', icon: 'options-outline' },
 ];
 
 export function TabBar({ tab, onChange }: { tab: Tab; onChange: (tab: Tab) => void }) {
   const insets = useSafeAreaInsets();
   return (
-    <View style={[styles.bar, { paddingBottom: insets.bottom + 10 }]}>
+    <View style={[styles.bar, { paddingBottom: insets.bottom }]}>
       {TABS.map((t) => {
         const on = t.key === tab;
+        const color = on ? colors.accent : colors.muted;
         return (
           <Pressable
             key={t.key}
             onPress={() => onChange(t.key)}
-            style={[styles.item, on && styles.itemOn]}
+            style={styles.item}
             accessibilityRole="tab"
             accessibilityState={{ selected: on }}
           >
-            <Ionicons name={t.icon} size={20} color={on ? colors.onInk : colors.ink} />
-            <Text style={[styles.label, on && styles.labelOn]}>{t.label}</Text>
+            <Ionicons name={t.icon} size={20} color={color} />
+            <Text style={[styles.label, on && font.strong, { color }]}>{t.label}</Text>
           </Pressable>
         );
       })}
@@ -40,27 +41,11 @@ const styles = themed(() =>
   StyleSheet.create({
     bar: {
       flexDirection: 'row',
-      justifyContent: 'space-around',
-      paddingTop: 12,
-      paddingHorizontal: 16,
-      backgroundColor: colors.soft,
-      borderTopLeftRadius: 26,
-      borderTopRightRadius: 26,
+      backgroundColor: colors.bg,
+      borderTopWidth: 1,
+      borderColor: colors.border,
     },
-    item: {
-      width: 92,
-      height: 62,
-      borderRadius: 16,
-      borderWidth: 1.5,
-      borderStyle: 'dotted',
-      borderColor: colors.dots,
-      backgroundColor: colors.card,
-      alignItems: 'center',
-      justifyContent: 'center',
-      gap: 4,
-    },
-    itemOn: { backgroundColor: colors.ink, borderStyle: 'solid', borderColor: colors.ink },
-    label: { fontSize: 10, fontWeight: '800', color: colors.ink, letterSpacing: 0.4 },
-    labelOn: { color: colors.onInk },
+    item: { flex: 1, height: 56, alignItems: 'center', justifyContent: 'center', gap: space.half },
+    label: { ...font.regular, fontSize: size.xs },
   }),
 );

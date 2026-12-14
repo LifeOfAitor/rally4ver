@@ -1,7 +1,6 @@
 import { StatusBar } from 'expo-status-bar';
 import { useState } from 'react';
-import { useColorScheme } from 'react-native';
-import { View } from 'react-native';
+import { useColorScheme, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { settingsStore, updateSettings } from './src/data/settings';
@@ -70,7 +69,7 @@ export default function App() {
   return (
     <SafeAreaProvider>
       {/* Keyed by scheme so every screen re-renders with the new palette. */}
-      <View key={scheme} style={{ flex: 1, backgroundColor: colors.card }}>
+      <View key={scheme} style={{ flex: 1, backgroundColor: colors.bg }}>
         {content}
       </View>
       <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />

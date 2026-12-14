@@ -14,10 +14,10 @@ import { settingsStore, updateSettings } from '../data/settings';
 import type { Stage } from '../data/stageStore';
 import { driveStore, loadStage, unloadStage } from '../engine/drive';
 import { startTracking, stopTracking } from '../engine/tracking';
-import { DottedCard, Header, PrimaryButton, RoundButton, SecondaryButton } from './kit';
+import { Header, IconButton, Panel, PrimaryButton, SecondaryButton, Stat } from './kit';
 import { SettingsSheet } from './SettingsSheet';
 import { StageMap } from './StageMap';
-import { colors, night, radius, themed } from './theme';
+import { colors, font, night, radius, size, space, themed, TOUCH } from './theme';
 
 /** Same as the session's default start radius. */
 const START_RADIUS_M = 80;
@@ -61,23 +61,22 @@ export function DriveScreen({ stage, onEdit, onClose }: Props) {
     await loadStage(stage);
   }
 
-  const voiceButton = (inverted: boolean) => (
-    <RoundButton
-      icon={voiceEnabled ? 'volume-high-outline' : 'volume-mute-outline'}
-      label={voiceEnabled ? 'Silenciar' : 'Activar voz'}
-      onPress={() => updateSettings({ voiceEnabled: !voiceEnabled })}
-      inverted={inverted}
-    />
-  );
-
   if (driving && session) {
     return (
-      <View style={[styles.night, { paddingTop: insets.top + 8, paddingBottom: insets.bottom + 16 }]}>
+      <View style={[styles.night, { paddingTop: insets.top + space.s, paddingBottom: insets.bottom + space.m }]}>
         <StatusBar style="light" />
         <Header
           title={stage.name}
-          left={<RoundButton icon="close" label="Parar" onPress={stop} />}
-          right={voiceButton(false)}
+          palette={night}
+          left={<IconButton icon="close" label="Parar" onPress={stop} palette={night} />}
+          right={
+            <IconButton
+              icon={voiceEnabled ? 'volume-high-outline' : 'volume-mute-outline'}
+              label={voiceEnabled ? 'Silenciar' : 'Activar voz'}
+              onPress={() => updateSettings({ voiceEnabled: !voiceEnabled })}
+              palette={night}
+            />
+          }
         />
         <Driving session={session} stageLength={stageLength} bestTime={bestTime} newRecord={newRecord} onDone={stop} />
       </View>
@@ -85,11 +84,11 @@ export function DriveScreen({ stage, onEdit, onClose }: Props) {
   }
 
   return (
-    <View style={[styles.root, { paddingTop: insets.top + 8, paddingBottom: insets.bottom + 16 }]}>
+    <View style={[styles.root, { paddingTop: insets.top + space.s, paddingBottom: insets.bottom + space.m }]}>
       <Header
         title="Tramo"
-        left={<RoundButton icon="chevron-back" label="Volver" onPress={onClose} />}
-        right={<RoundButton icon="options-outline" label="Ajustes" onPress={() => setSettingsOpen(true)} />}
+        left={<IconButton icon="chevron-back" label="Volver" onPress={onClose} />}
+        right={<IconButton icon="options-outline" label="Ajustes" onPress={() => setSettingsOpen(true)} />}
       />
       <Ready
         stage={stage}
@@ -133,18 +132,18 @@ function Ready({
       <View style={styles.mapCard}>
         <StageMap stops={stage.stops} route={stage.route} path={path} notes={notes} />
       </View>
-      <DottedCard style={styles.statsCard}>
+      <Panel style={styles.statsCard}>
         <Stat label="distancia" value={formatKm(distance)} />
         <Stat label="notas" value={String(noteCount)} />
         <Stat label="mejor tiempo" value={bestTime ? formatTime(bestTime) : '—'} />
-      </DottedCard>
+      </Panel>
       <Text style={styles.readyHelp}>
         Pon tu navegador (Google Maps, Waze…) y deja Rally4ver en segundo plano: las notas se cantan solas desde la
         salida.
       </Text>
       <View style={{ flex: 1 }} />
       <SecondaryButton title="Editar ruta" icon="map-outline" onPress={onEdit} />
-      <PrimaryButton title="EMPEZAR TRAMO" icon="flag" onPress={onStart} />
+      <PrimaryButton title="Empezar tramo" icon="flag-outline" onPress={onStart} />
     </View>
   );
 }
@@ -169,9 +168,7 @@ function Driving({
   if (status === 'finished') {
     return (
       <View style={styles.finish}>
-        <View style={styles.finishBadge}>
-          <Ionicons name="flag" size={44} color={night.page} />
-        </View>
+        <Ionicons name="flag-outline" size={44} color={night.muted} />
         <Text style={styles.finishTitle}>META</Text>
         {finishTime !== null ? (
           <Text style={styles.finishTime}>{formatTime(finishTime)}</Text>
@@ -182,9 +179,7 @@ function Driving({
         {!newRecord && bestTime !== null && finishTime !== null && (
           <Text style={styles.nightHelp}>Mejor: {formatTime(bestTime)}</Text>
         )}
-        <Pressable style={styles.nightButton} onPress={onDone}>
-          <Text style={styles.nightButtonText}>VOLVER</Text>
-        </Pressable>
+        <PrimaryButton title="Volver" onPress={onDone} palette={night} style={styles.finishButton} />
       </View>
     );
   }
@@ -217,14 +212,15 @@ function Driving({
       <View style={{ flex: 1 }} />
 
       <View style={styles.bottomStats}>
-        <Stat label="km/h" value={String(Math.round(speed * 3.6))} night />
-        <Stat label="tiempo" value={timed && elapsed !== null ? formatTime(elapsed) : '—'} night />
+        <Stat label="km/h" value={String(Math.round(speed * 3.6))} large palette={night} />
+        <Stat label="tiempo" value={timed && elapsed !== null ? formatTime(elapsed) : '—'} large palette={night} />
         {liveDelta && timed && (
           <Stat
             label="vs mejor"
             value={delta !== null ? formatDelta(delta) : '—'}
-            color={delta === null ? night.ink : delta <= 0 ? '#3DDC84' : night.danger}
-            night
+            color={delta === null ? night.text : delta <= 0 ? night.success : night.danger}
+            large
+            palette={night}
           />
         )}
       </View>
@@ -266,7 +262,7 @@ function StatusStrip({
   if (status === 'offroute') {
     return (
       <View style={[styles.strip, styles.stripDanger]}>
-        <Text style={styles.stripText}>FUERA DE RUTA</Text>
+        <Text style={[styles.stripText, styles.stripTextDanger]}>FUERA DE RUTA</Text>
       </View>
     );
   }
@@ -288,17 +284,15 @@ function Disclaimer({ visible, onAccept, onCancel }: { visible: boolean; onAccep
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onCancel}>
       <View style={styles.modalBackdrop}>
         <View style={styles.modal}>
-          <View style={styles.warnIcon}>
-            <Ionicons name="warning-outline" size={34} color={colors.ink} />
-          </View>
-          <Header title="Carretera abierta" />
+          <Ionicons name="warning-outline" size={32} color={colors.danger} />
+          <Text style={styles.modalTitle}>Carretera abierta</Text>
           <Text style={styles.modalText}>
             Esto no es un rally: hay tráfico, peatones y límites de velocidad. Las notas son orientativas y salen de
             datos de mapas que pueden tener errores. Conduce con prudencia; usas Rally4ver bajo tu responsabilidad.
           </Text>
-          <Text style={[styles.modalText, { fontWeight: '700' }]}>No manipules el móvil mientras conduces.</Text>
-          <PrimaryButton title="ENTENDIDO" onPress={onAccept} style={{ alignSelf: 'stretch' }} />
-          <Pressable onPress={onCancel} style={{ padding: 8 }}>
+          <Text style={[styles.modalText, font.strong]}>No manipules el móvil mientras conduces.</Text>
+          <PrimaryButton title="Entendido" onPress={onAccept} style={{ alignSelf: 'stretch' }} />
+          <Pressable onPress={onCancel} style={styles.cancel} accessibilityRole="button">
             <Text style={styles.cancelText}>Cancelar</Text>
           </Pressable>
         </View>
@@ -307,143 +301,90 @@ function Disclaimer({ visible, onAccept, onCancel }: { visible: boolean; onAccep
   );
 }
 
-function Stat({ label, value, night: dark, color }: { label: string; value: string; night?: boolean; color?: string }) {
-  return (
-    <View style={styles.stat}>
-      <Text style={[styles.statValue, dark && styles.statValueNight, color ? { color } : null]}>{value}</Text>
-      <Text style={[styles.statLabel, dark && { color: night.muted }]}>{label}</Text>
-    </View>
-  );
-}
-
 const styles = themed(() =>
   StyleSheet.create({
-    root: { flex: 1, backgroundColor: colors.card },
-    night: { flex: 1, backgroundColor: night.page },
-    ready: { flex: 1, paddingTop: 18, paddingHorizontal: 20, gap: 14 },
-    stageName: { fontSize: 26, fontWeight: '800', color: colors.ink, textAlign: 'center' },
+    root: { flex: 1, backgroundColor: colors.bg },
+    night: { flex: 1, backgroundColor: night.bg },
+    ready: { flex: 1, paddingTop: space.m, paddingHorizontal: space.m, gap: space.m },
+    stageName: { ...font.strong, fontSize: size.xl, color: colors.text, textAlign: 'center' },
     mapCard: {
-      height: 220,
-      borderRadius: radius.card,
+      height: 240,
+      borderRadius: radius.m,
       overflow: 'hidden',
-      borderWidth: 1.5,
-      borderStyle: 'dotted',
-      borderColor: colors.dots,
+      borderWidth: 1,
+      borderColor: colors.border,
+      backgroundColor: colors.surface,
     },
     statsCard: { flexDirection: 'row', justifyContent: 'space-around' },
-    readyHelp: { color: colors.muted, fontSize: 13, lineHeight: 19, textAlign: 'center' },
-    driving: { flex: 1, paddingTop: 18, paddingHorizontal: 18, gap: 16 },
+    readyHelp: { ...font.regular, color: colors.muted, fontSize: size.s, lineHeight: 20, textAlign: 'center' },
+    driving: { flex: 1, paddingTop: space.m, paddingHorizontal: space.m, gap: space.m },
     strip: {
-      borderRadius: radius.pill,
-      paddingVertical: 11,
+      borderRadius: radius.s,
+      paddingVertical: space.s,
       alignItems: 'center',
-      borderWidth: 1.5,
-      borderStyle: 'dotted',
-      borderColor: night.dots,
+      borderWidth: 1,
+      borderColor: night.border,
     },
-    stripDanger: { backgroundColor: night.danger, borderStyle: 'solid', borderColor: night.danger },
-    stripText: { color: night.ink, fontWeight: '800', fontSize: 15, letterSpacing: 1 },
-    progressWrap: { gap: 6 },
-    progressTrack: { height: 10, borderRadius: 5, borderWidth: 1.5, borderColor: night.ink, overflow: 'hidden' },
-    progressFill: { height: '100%', backgroundColor: night.ink },
-    progressText: { color: night.muted, fontSize: 13, fontWeight: '700', textAlign: 'right' },
+    stripDanger: { backgroundColor: night.danger, borderColor: night.danger },
+    stripText: { ...font.strong, color: night.text, fontSize: size.m },
+    stripTextDanger: { color: night.onDanger },
+    progressWrap: { gap: space.s },
+    progressTrack: { height: 8, borderRadius: 4, backgroundColor: night.border, overflow: 'hidden' },
+    progressFill: { height: '100%', backgroundColor: night.accent },
+    progressText: { ...font.mono, color: night.muted, fontSize: size.s, textAlign: 'right' },
     noteCard: {
-      backgroundColor: night.card,
-      borderRadius: 28,
-      paddingVertical: 30,
-      paddingHorizontal: 16,
+      backgroundColor: night.surface,
+      borderRadius: radius.m,
+      borderWidth: 1,
+      borderColor: night.accent,
+      paddingVertical: space.xl,
+      paddingHorizontal: space.m,
       alignItems: 'center',
-      gap: 6,
+      gap: space.s,
     },
-    noteCardTight: { backgroundColor: night.danger },
-    noteText: { color: night.page, fontSize: 54, fontWeight: '900', letterSpacing: 0.5 },
-    noteTextTight: { color: '#FFFFFF' },
-    noteDistance: { color: night.page, fontSize: 22, fontWeight: '700' },
+    noteCardTight: { backgroundColor: night.danger, borderColor: night.danger },
+    noteText: { ...font.monoStrong, color: night.text, fontSize: 60 },
+    noteTextTight: { color: night.onDanger },
+    noteDistance: { ...font.monoStrong, color: night.text, fontSize: size.xl },
     followingRow: {
       flexDirection: 'row',
       alignItems: 'center',
       justifyContent: 'center',
-      gap: 12,
-      borderRadius: 22,
-      borderWidth: 1.5,
-      borderStyle: 'dotted',
-      borderColor: night.dots,
-      paddingVertical: 14,
-      paddingHorizontal: 16,
+      gap: space.m,
+      borderRadius: radius.m,
+      borderWidth: 1,
+      borderColor: night.border,
+      padding: space.m,
     },
-    followingLink: {
-      color: night.page,
-      backgroundColor: night.ink,
-      borderRadius: radius.pill,
-      overflow: 'hidden',
-      paddingHorizontal: 12,
-      paddingVertical: 4,
-      fontSize: 16,
-      fontWeight: '800',
-    },
-    following: { color: night.ink, fontSize: 28, fontWeight: '800', flexShrink: 1 },
+    followingLink: { ...font.monoStrong, color: night.accent, fontSize: size.l },
+    following: { ...font.monoStrong, color: night.text, fontSize: size.xl, flexShrink: 1 },
     bottomStats: {
       flexDirection: 'row',
       justifyContent: 'space-around',
-      backgroundColor: night.panel,
-      borderRadius: 22,
-      paddingVertical: 16,
+      borderRadius: radius.m,
+      borderWidth: 1,
+      borderColor: night.border,
+      paddingVertical: space.m,
     },
-    stat: { alignItems: 'center' },
-    statValue: { color: colors.ink, fontSize: 22, fontWeight: '800' },
-    statValueNight: { color: night.ink, fontSize: 30 },
-    statLabel: { color: colors.muted, fontSize: 12, fontWeight: '600' },
-    finish: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 14, paddingHorizontal: 24 },
-    finishBadge: {
-      width: 90,
-      height: 90,
-      borderRadius: 45,
-      backgroundColor: night.ink,
-      alignItems: 'center',
-      justifyContent: 'center',
-    },
-    finishTitle: { color: night.ink, fontSize: 52, fontWeight: '900', letterSpacing: 6 },
-    finishTime: { color: night.ink, fontSize: 56, fontWeight: '900' },
-    record: {
-      color: night.page,
-      backgroundColor: night.ink,
-      borderRadius: radius.pill,
-      overflow: 'hidden',
-      paddingHorizontal: 18,
-      paddingVertical: 6,
-      fontSize: 18,
-      fontWeight: '800',
-    },
-    nightHelp: { color: night.muted, fontSize: 14, textAlign: 'center' },
-    nightButton: {
-      alignSelf: 'stretch',
-      height: 58,
-      borderRadius: radius.button,
-      backgroundColor: night.ink,
-      alignItems: 'center',
-      justifyContent: 'center',
-      marginTop: 12,
-    },
-    nightButtonText: { color: night.page, fontSize: 17, fontWeight: '800', letterSpacing: 0.5 },
-    modalBackdrop: { flex: 1, backgroundColor: 'rgba(0,0,0,0.55)', justifyContent: 'center', padding: 22 },
+    finish: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: space.m, paddingHorizontal: space.m },
+    finishTitle: { ...font.strong, color: night.muted, fontSize: size.l },
+    finishTime: { ...font.monoStrong, color: night.text, fontSize: 60 },
+    record: { ...font.strong, color: night.success, fontSize: size.l },
+    nightHelp: { ...font.regular, color: night.muted, fontSize: size.s, textAlign: 'center' },
+    finishButton: { alignSelf: 'stretch', marginTop: space.m },
+    modalBackdrop: { flex: 1, backgroundColor: colors.backdrop, justifyContent: 'center', padding: space.l },
     modal: {
-      backgroundColor: colors.card,
-      borderRadius: 28,
-      paddingVertical: 24,
-      paddingHorizontal: 20,
+      backgroundColor: colors.bg,
+      borderRadius: radius.m,
+      borderWidth: 1,
+      borderColor: colors.border,
+      padding: space.l,
       alignItems: 'center',
-      gap: 14,
+      gap: space.m,
     },
-    warnIcon: {
-      width: 64,
-      height: 64,
-      borderRadius: 32,
-      borderWidth: 2,
-      borderColor: colors.ink,
-      alignItems: 'center',
-      justifyContent: 'center',
-    },
-    modalText: { color: colors.ink, fontSize: 15, lineHeight: 22, textAlign: 'center' },
-    cancelText: { color: colors.muted, fontSize: 15, fontWeight: '700' },
+    modalTitle: { ...font.strong, color: colors.text, fontSize: size.l },
+    modalText: { ...font.regular, color: colors.text, fontSize: size.m, lineHeight: 24, textAlign: 'center' },
+    cancel: { minHeight: TOUCH, paddingHorizontal: space.m, justifyContent: 'center' },
+    cancelText: { ...font.regular, color: colors.muted, fontSize: size.m },
   }),
 );

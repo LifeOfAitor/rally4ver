@@ -1,33 +1,56 @@
+import { Platform } from 'react-native';
+
 /**
- * Monochrome line-art style (from the user's reference image), in two palettes.
- * `ink` is the foreground colour (text, pills, primary buttons) and `onInk`
- * the text drawn on it. Red is reserved for danger (very tight bends, off
- * route), with `onDanger` for text on it.
+ * Rice style: Catppuccin Mocha (dark, default) and Latte (light). Bordered
+ * panels, 1 px lines, one accent. Red is reserved for danger (very tight
+ * bends, off route, errors). Screens only use these tokens, never raw colours.
  */
-const DARK = {
-  page: '#000000',
-  card: '#0E0E0E',
-  soft: '#181818',
-  ink: '#F2F2F2',
-  inkSoft: '#C4C4C4',
-  muted: '#8A8A8A',
-  dots: '#4A4A4A',
-  onInk: '#0E0E0E',
-  danger: '#E5372E',
-  onDanger: '#FFFFFF',
+export interface Palette {
+  bg: string;
+  /** Second surface: inputs, map frame, note cards. Accent and danger text go on `bg`, where they meet AA. */
+  surface: string;
+  border: string;
+  text: string;
+  muted: string;
+  accent: string;
+  onAccent: string;
+  danger: string;
+  onDanger: string;
+  /** Good news (ahead of your best time). */
+  success: string;
+  /** Routes you can pick but haven't. */
+  inactive: string;
+  backdrop: string;
+}
+
+export const MOCHA: Palette = {
+  bg: '#1E1E2E',
+  surface: '#181825',
+  border: '#45475A',
+  text: '#CDD6F4',
+  muted: '#A6ADC8',
+  accent: '#CBA6F7',
+  onAccent: '#11111B',
+  danger: '#F38BA8',
+  onDanger: '#11111B',
+  success: '#A6E3A1',
+  inactive: '#7F849C',
+  backdrop: '#11111BCC',
 };
 
-const LIGHT: typeof DARK = {
-  page: '#ECECEC',
-  card: '#FFFFFF',
-  soft: '#F4F4F4',
-  ink: '#151515',
-  inkSoft: '#4A4A4A',
-  muted: '#8C8C8C',
-  dots: '#A8A8A8',
-  onInk: '#FFFFFF',
-  danger: '#D7261E',
-  onDanger: '#FFFFFF',
+export const LATTE: Palette = {
+  bg: '#EFF1F5',
+  surface: '#E6E9EF',
+  border: '#BCC0CC',
+  text: '#4C4F69',
+  muted: '#5C5F77',
+  accent: '#8839EF',
+  onAccent: '#EFF1F5',
+  danger: '#D20F39',
+  onDanger: '#EFF1F5',
+  success: '#40A02B',
+  inactive: '#8C8FA1',
+  backdrop: '#4C4F6999',
 };
 
 export type Scheme = 'dark' | 'light';
@@ -37,20 +60,19 @@ export type ThemeMode = Scheme | 'system';
  * Current palette. Mutated in place by `applyTheme`, so read it at render
  * time (JSX, or styles built with `themed`), never copy values at load time.
  */
-export const colors: typeof DARK = { ...DARK };
+export const colors: Palette = { ...MOCHA };
+
+/** The drive screen is always dark, whatever the theme: it must not dazzle at night. */
+export const night: Palette = MOCHA;
 
 let scheme: Scheme = 'dark';
 let version = 0;
-
-export function currentScheme(): Scheme {
-  return scheme;
-}
 
 /** Switches the palette. The caller must re-render the tree (App keys it by scheme). */
 export function applyTheme(next: Scheme) {
   if (next === scheme) return;
   scheme = next;
-  Object.assign(colors, next === 'dark' ? DARK : LIGHT);
+  Object.assign(colors, next === 'dark' ? MOCHA : LATTE);
   version++;
 }
 
@@ -72,18 +94,26 @@ export function themed<T extends object>(make: () => T): T {
   });
 }
 
-/** Inverted palette for the drive screen. */
-export const night = {
-  page: '#0E0E0E',
-  card: '#FFFFFF',
-  ink: '#FFFFFF',
-  muted: '#9A9A9A',
-  dots: '#4A4A4A',
-  panel: '#1B1B1B',
-  danger: '#E5372E',
-} as const;
+/** 8 px grid (4 is the half step, for text that belongs together). */
+export const space = { half: 4, s: 8, m: 16, l: 24, xl: 32 } as const;
 
-export const radius = { card: 22, pill: 999, button: 18 } as const;
+export const radius = { s: 8, m: 12 } as const;
+
+export const size = { xs: 12, s: 14, m: 16, l: 20, xl: 28 } as const;
+
+/** Minimum touch target. */
+export const TOUCH = 44;
+
+/** Data (notes, km, times) is set in the system mono font; everything else in the system sans. */
+const MONO = Platform.select({ ios: 'ui-monospace', default: 'monospace' });
+
+/** Two families (sans, mono) and two weights (400, 600). */
+export const font = {
+  regular: { fontWeight: '400' },
+  strong: { fontWeight: '600' },
+  mono: { fontFamily: MONO, fontWeight: '400' },
+  monoStrong: { fontFamily: MONO, fontWeight: '600' },
+} as const;
 
 /** OpenStreetMap vector tiles (OpenFreeMap) matching the current theme. */
 export function mapStyle(): string {
@@ -91,11 +121,3 @@ export function mapStyle(): string {
     ? 'https://tiles.openfreemap.org/styles/dark'
     : 'https://tiles.openfreemap.org/styles/positron';
 }
-
-export const type = {
-  pill: { fontSize: 13, fontWeight: '800' as const, letterSpacing: 0.6 },
-  h1: { fontSize: 30, fontWeight: '800' as const },
-  h2: { fontSize: 19, fontWeight: '700' as const },
-  body: { fontSize: 15, fontWeight: '500' as const },
-  small: { fontSize: 12, fontWeight: '600' as const },
-};
