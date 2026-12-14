@@ -3,7 +3,6 @@ import {
   ActivityIndicator,
   Alert,
   KeyboardAvoidingView,
-  Platform,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -151,7 +150,7 @@ export function RouteEditor({ stage, onDone }: Props) {
 
       <KeyboardAvoidingView
         style={StyleSheet.absoluteFill}
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+        behavior="padding"
         pointerEvents="box-none"
       >
         <View style={{ flex: 1 }} pointerEvents="none" />

@@ -66,7 +66,7 @@ export function ImportLinkSheet({ visible, onClose, onImported }: Props) {
 
   return (
     <Modal visible={visible} transparent animationType="slide" onRequestClose={close}>
-      <KeyboardAvoidingView style={sheetStyles.backdrop} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+      <KeyboardAvoidingView style={sheetStyles.backdrop} behavior="padding">
         <Pressable style={StyleSheet.absoluteFill} onPress={close} />
         <View style={[sheetStyles.sheet, styles.content]}>
           <Header title="Importar ruta" />

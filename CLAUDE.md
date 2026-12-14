@@ -73,11 +73,11 @@ Fetch a route's coordinates and feed them as GPS: `xcrun simctl location <udid> 
 
 ```bash
 npx expo prebuild --platform android
-cd android && JAVA_HOME=/opt/homebrew/opt/openjdk@17/libexec/openjdk.jdk/Contents/Home ./gradlew assembleRelease -PreactNativeArchitectures=arm64-v8a
+cd android && ANDROID_HOME=~/Library/Android/sdk JAVA_HOME=/opt/homebrew/opt/openjdk@17/libexec/openjdk.jdk/Contents/Home ./gradlew assembleRelease -PreactNativeArchitectures=arm64-v8a
 gh release create vX.Y.Z rally4ver-android-vX.Y.Z.apk --title "Rally4ver X.Y.Z (Android)" --prerelease
 ```
 
-arm64-only keeps the APK ~38 MB (all ABIs: ~120 MB). Bump `version` in app.json. Signed with the template debug key (fine for sideloading; a real keystore is needed before Play Store, and updates must keep the same key). Repo: github.com/LifeOfAitor/rally4ver.
+arm64-only keeps the APK ~38 MB (all ABIs: ~120 MB). Bump `version`, `buildNumber` and `versionCode` in app.json, and `version` in package.json. Signed with the template debug key (fine for sideloading; a real keystore is needed before Play Store, and updates must keep the same key). Repo: github.com/LifeOfAitor/rally4ver.
 
 ## Personal iPhone install (free Apple account)
 
@@ -104,6 +104,7 @@ python scripts/generate_voice.py --models-dir <dir with Piper .onnx voices> [--l
 - expo-audio SDK 58: `AudioPlaylist.add()` does not resolve `require()` asset ids (the constructor does) — `voice.ts` resolves them with `Asset.fromModule`. Without that the playlist silently never plays.
 - If `--espeak-data` is the bundled folder named `espeak-ng-data`, Piper ignores it; copy it to a folder with another name.
 
+- Keep `androidView="texture"` on the map: the default surface view leaves black bands behind Android's system bars after the map closes.
 - The map takes a few seconds to appear in the iOS simulator (black until tiles load) — not a bug.
 - Don't read the clipboard automatically on iOS: it shows a "paste" permission prompt every time. Android only.
 - npm 11 skips some install scripts (`npm install-scripts ls`); harmless so far for tests and the iOS build.
