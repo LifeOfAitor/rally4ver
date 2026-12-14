@@ -5,9 +5,9 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { VOICES, type VoiceId } from '../audio/clips';
 import { previewVoice } from '../audio/voice';
 import { LEAD_OPTIONS, RATE_OPTIONS, settingsStore, updateSettings } from '../data/settings';
-import { DottedCard, Header, PrimaryButton, SecondaryButton } from './kit';
+import { Header, Panel, PrimaryButton, SecondaryButton, sheetStyles } from './kit';
 import { GuideSheet } from './NotesGuide';
-import { colors, radius, themed, type ThemeMode } from './theme';
+import { colors, font, radius, size, space, themed, type ThemeMode, TOUCH } from './theme';
 
 const THEME_OPTIONS: { value: ThemeMode; label: string }[] = [
   { value: 'dark', label: 'Oscuro' },
@@ -17,7 +17,7 @@ const THEME_OPTIONS: { value: ThemeMode; label: string }[] = [
 
 const RATE_LABEL = ['Normal', 'Rápida', 'Muy rápida'];
 
-/** Settings list, used both as the AJUSTES tab and as a sheet on the drive screen. */
+/** Settings list, used both as the Ajustes tab and as a sheet on the drive screen. */
 export function SettingsContent() {
   const s = settingsStore.use((x) => x);
   const [guideOpen, setGuideOpen] = useState(false);
@@ -26,23 +26,17 @@ export function SettingsContent() {
       <SecondaryButton title="Cómo leer las notas" icon="help-circle-outline" onPress={() => setGuideOpen(true)} />
       <GuideSheet visible={guideOpen} onClose={() => setGuideOpen(false)} />
 
-      <DottedCard style={styles.block}>
+      <Panel style={styles.block}>
         <Text style={styles.rowLabel}>Tema</Text>
         <Segmented options={THEME_OPTIONS} value={s.theme} onChange={(v) => updateSettings({ theme: v })} />
-      </DottedCard>
+      </Panel>
 
-      <DottedCard style={styles.row}>
+      <Panel style={styles.row}>
         <Text style={styles.rowLabel}>Voz del copiloto</Text>
-        <Switch
-          value={s.voiceEnabled}
-          onValueChange={(v) => updateSettings({ voiceEnabled: v })}
-          trackColor={{ true: colors.muted, false: colors.soft }}
-          thumbColor={s.voiceEnabled ? colors.ink : colors.muted}
-          ios_backgroundColor={colors.soft}
-        />
-      </DottedCard>
+        <Toggle value={s.voiceEnabled} onChange={(v) => updateSettings({ voiceEnabled: v })} />
+      </Panel>
 
-      <DottedCard style={styles.block}>
+      <Panel style={styles.block}>
         <Text style={styles.rowLabel}>Antelación de las notas</Text>
         <Segmented
           options={LEAD_OPTIONS.map((n) => ({ value: n, label: `${n} s` }))}
@@ -50,9 +44,9 @@ export function SettingsContent() {
           onChange={(v) => updateSettings({ leadSeconds: v })}
         />
         <Text style={styles.help}>Cuántos segundos antes de cada curva te la canta, según tu velocidad.</Text>
-      </DottedCard>
+      </Panel>
 
-      <DottedCard style={styles.block}>
+      <Panel style={styles.block}>
         <Text style={styles.rowLabel}>Voz</Text>
         <Segmented
           options={(Object.keys(VOICES) as VoiceId[]).map((id) => ({ value: id, label: VOICES[id].label }))}
@@ -69,24 +63,18 @@ export function SettingsContent() {
           onChange={(v) => updateSettings({ voiceRate: v })}
         />
         <SecondaryButton title="Probar voz" icon="volume-high-outline" onPress={() => previewVoice(s.voiceRate)} />
-      </DottedCard>
+      </Panel>
 
-      <DottedCard style={styles.block}>
+      <Panel style={styles.block}>
         <View style={styles.rowInline}>
           <Text style={styles.rowLabel}>Cronómetro en vivo</Text>
-          <Switch
-            value={s.liveDelta}
-            onValueChange={(v) => updateSettings({ liveDelta: v })}
-            trackColor={{ true: colors.muted, false: colors.soft }}
-            thumbColor={s.liveDelta ? colors.ink : colors.muted}
-            ios_backgroundColor={colors.soft}
-          />
+          <Toggle value={s.liveDelta} onChange={(v) => updateSettings({ liveDelta: v })} />
         </View>
         <Text style={styles.help}>
           Muestra mientras conduces si vas por delante o por detrás de tu mejor tiempo. En carretera abierta no hay
           rally: respeta los límites y el tráfico. Bajo tu responsabilidad.
         </Text>
-      </DottedCard>
+      </Panel>
 
       <Text style={styles.credits}>
         Voces generadas con Piper: davefx (CC0) y SHARVARD (CC BY 3.0, Universidad de Edimburgo). Mapas © OpenStreetMap
@@ -101,7 +89,7 @@ export function SettingsScreen() {
   return (
     <ScrollView
       style={styles.screen}
-      contentContainerStyle={{ paddingTop: insets.top + 12, paddingBottom: 30, gap: 22 }}
+      contentContainerStyle={{ paddingTop: insets.top + space.s, paddingBottom: space.xl, gap: space.m }}
     >
       <Header title="Ajustes" />
       <SettingsContent />
@@ -112,17 +100,29 @@ export function SettingsScreen() {
 export function SettingsSheet({ visible, onClose }: { visible: boolean; onClose: () => void }) {
   return (
     <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
-      <View style={styles.backdrop}>
+      <View style={sheetStyles.backdrop}>
         <Pressable style={StyleSheet.absoluteFill} onPress={onClose} />
-        <View style={styles.sheet}>
-          <ScrollView contentContainerStyle={{ gap: 18, paddingBottom: 12 }}>
+        <View style={sheetStyles.sheet}>
+          <ScrollView contentContainerStyle={{ gap: space.m, paddingBottom: space.m }}>
             <Header title="Ajustes" />
             <SettingsContent />
           </ScrollView>
-          <PrimaryButton title="LISTO" onPress={onClose} style={{ marginHorizontal: 20 }} />
+          <PrimaryButton title="Listo" onPress={onClose} style={{ marginHorizontal: space.m }} />
         </View>
       </View>
     </Modal>
+  );
+}
+
+function Toggle({ value, onChange }: { value: boolean; onChange: (v: boolean) => void }) {
+  return (
+    <Switch
+      value={value}
+      onValueChange={onChange}
+      trackColor={{ true: colors.accent, false: colors.border }}
+      thumbColor={value ? colors.onAccent : colors.text}
+      ios_backgroundColor={colors.border}
+    />
   );
 }
 
@@ -141,6 +141,8 @@ function Segmented<T extends string | number>({
         <Pressable
           key={o.value}
           style={[styles.segment, o.value === value && styles.segmentOn]}
+          accessibilityRole="button"
+          accessibilityState={{ selected: o.value === value }}
           onPress={() => onChange(o.value)}
         >
           <Text style={[styles.segmentText, o.value === value && styles.segmentTextOn]}>{o.label}</Text>
@@ -152,36 +154,26 @@ function Segmented<T extends string | number>({
 
 const styles = themed(() =>
   StyleSheet.create({
-    screen: { flex: 1, backgroundColor: colors.card },
-    content: { gap: 12, paddingHorizontal: 20 },
-    row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingVertical: 12 },
+    screen: { flex: 1, backgroundColor: colors.bg },
+    content: { gap: space.m, paddingHorizontal: space.m },
+    row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
     rowInline: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-    block: { gap: 12 },
-    rowLabel: { color: colors.ink, fontSize: 16, fontWeight: '700' },
-    help: { color: colors.muted, fontSize: 13, lineHeight: 18 },
-    segmented: { flexDirection: 'row', gap: 8 },
+    block: { gap: space.m },
+    rowLabel: { ...font.strong, color: colors.text, fontSize: size.m },
+    help: { ...font.regular, color: colors.muted, fontSize: size.s, lineHeight: 20 },
+    segmented: { flexDirection: 'row', gap: space.s },
     segment: {
       flex: 1,
-      height: 40,
-      borderRadius: radius.pill,
-      borderWidth: 1.5,
-      borderStyle: 'dotted',
-      borderColor: colors.dots,
+      height: TOUCH,
+      borderRadius: radius.s,
+      borderWidth: 1,
+      borderColor: colors.border,
       alignItems: 'center',
       justifyContent: 'center',
     },
-    segmentOn: { backgroundColor: colors.ink, borderStyle: 'solid', borderColor: colors.ink },
-    segmentText: { color: colors.ink, fontWeight: '700' },
-    segmentTextOn: { color: colors.onInk },
-    credits: { color: colors.muted, fontSize: 11, textAlign: 'center', lineHeight: 16, marginTop: 8 },
-    backdrop: { flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(0,0,0,0.45)' },
-    sheet: {
-      maxHeight: '88%',
-      backgroundColor: colors.card,
-      borderTopLeftRadius: 28,
-      borderTopRightRadius: 28,
-      paddingTop: 20,
-      paddingBottom: 36,
-    },
+    segmentOn: { borderColor: colors.accent },
+    segmentText: { ...font.regular, color: colors.text, fontSize: size.s },
+    segmentTextOn: { ...font.strong, color: colors.accent },
+    credits: { ...font.regular, color: colors.muted, fontSize: size.xs, textAlign: 'center', lineHeight: 16 },
   }),
 );

@@ -69,7 +69,7 @@ export default function App() {
   return (
     <SafeAreaProvider>
       {/* Keyed by scheme so every screen re-renders with the new palette. */}
-      <View key={scheme} style={{ flex: 1, backgroundColor: colors.card }}>
+      <View key={scheme} style={{ flex: 1, backgroundColor: colors.bg }}>
         {content}
       </View>
       <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />

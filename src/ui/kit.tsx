@@ -2,201 +2,208 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import type { ComponentProps, ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
 
-import { colors, radius, type, themed } from './theme';
+import { colors, font, type Palette, radius, size, space, themed, TOUCH } from './theme';
 
 type IconName = ComponentProps<typeof Ionicons>['name'];
 
-/** Black pill title, centred in the header like the design reference. */
-export function Pill({ children, inverted }: { children: string; inverted?: boolean }) {
-  return (
-    <View style={[styles.pill, inverted && styles.pillInverted]}>
-      <Text style={[styles.pillText, inverted && styles.pillTextInverted]}>{children.toUpperCase()}</Text>
-    </View>
-  );
+/** Components that also live on the drive screen take its palette; elsewhere they follow the theme. */
+interface Paletted {
+  palette?: Palette;
 }
 
-/** Header row: round icon left, pill title, round icon right. */
+/** Header row: icon button left, title, icon button right. `boxed` gives the title a background, to go over a map. */
 export function Header({
   title,
   left,
   right,
-  inverted,
-}: {
-  title: string;
-  left?: ReactNode;
-  right?: ReactNode;
-  inverted?: boolean;
-}) {
+  boxed,
+  palette = colors,
+}: { title: string; left?: ReactNode; right?: ReactNode; boxed?: boolean } & Paletted) {
   return (
     <View style={styles.header}>
       <View style={styles.headerSide}>{left}</View>
-      <Pill inverted={inverted}>{title}</Pill>
-      <View style={[styles.headerSide, { alignItems: 'flex-end' }]}>{right}</View>
+      <View style={[styles.headerTitle, boxed && styles.headerTitleBoxed]}>
+        <Text style={[styles.headerText, { color: palette.text }]} numberOfLines={1} accessibilityRole="header">
+          {title}
+        </Text>
+      </View>
+      <View style={styles.headerSide}>{right}</View>
     </View>
   );
 }
 
-export function RoundButton({
+export function IconButton({
   icon,
   onPress,
   label,
-  inverted,
-}: {
-  icon: IconName;
-  onPress: () => void;
-  label: string;
-  inverted?: boolean;
-}) {
+  palette = colors,
+}: { icon: IconName; onPress: () => void; label: string } & Paletted) {
   return (
     <Pressable
       onPress={onPress}
+      accessibilityRole="button"
       accessibilityLabel={label}
-      style={({ pressed }) => [styles.round, inverted && styles.roundInverted, pressed && { opacity: 0.6 }]}
+      style={({ pressed }) => [
+        styles.iconButton,
+        { backgroundColor: palette.bg, borderColor: palette.border },
+        pressed && styles.pressed,
+      ]}
     >
-      <Ionicons name={icon} size={22} color={inverted ? colors.onInk : colors.ink} />
+      <Ionicons name={icon} size={20} color={palette.text} />
     </Pressable>
   );
 }
 
-/** White card with the dotted outline. */
-export function DottedCard({ children, style }: { children: ReactNode; style?: StyleProp<ViewStyle> }) {
-  return <View style={[styles.card, style]}>{children}</View>;
+/** Bordered container, the building block of every screen. */
+export function Panel({ children, style }: { children: ReactNode; style?: StyleProp<ViewStyle> }) {
+  return <View style={[styles.panel, style]}>{children}</View>;
 }
 
+interface ButtonProps {
+  title: string;
+  onPress: () => void;
+  icon?: IconName;
+  style?: StyleProp<ViewStyle>;
+}
+
+/** The main action. One per screen: it is the only thing filled with the accent. */
 export function PrimaryButton({
   title,
   onPress,
   icon,
   disabled,
   style,
-}: {
-  title: string;
-  onPress: () => void;
-  icon?: IconName;
-  disabled?: boolean;
-  style?: StyleProp<ViewStyle>;
-}) {
+  palette = colors,
+}: ButtonProps & { disabled?: boolean } & Paletted) {
   return (
     <Pressable
       onPress={onPress}
       disabled={disabled}
-      style={({ pressed }) => [styles.primary, disabled && { opacity: 0.35 }, pressed && { opacity: 0.8 }, style]}
+      accessibilityRole="button"
+      style={({ pressed }) => [
+        styles.button,
+        { backgroundColor: palette.accent, borderColor: palette.accent },
+        disabled && styles.disabled,
+        pressed && styles.pressed,
+        style,
+      ]}
     >
-      {icon && <Ionicons name={icon} size={20} color={colors.onInk} />}
-      <Text style={styles.primaryText}>{title}</Text>
+      {icon && <Ionicons name={icon} size={20} color={palette.onAccent} />}
+      <Text style={[styles.buttonText, { color: palette.onAccent }]}>{title}</Text>
     </Pressable>
   );
 }
 
-export function SecondaryButton({
-  title,
-  onPress,
-  icon,
-  style,
-}: {
-  title: string;
-  onPress: () => void;
-  icon?: IconName;
-  style?: StyleProp<ViewStyle>;
-}) {
+export function SecondaryButton({ title, onPress, icon, style }: ButtonProps) {
   return (
-    <Pressable onPress={onPress} style={({ pressed }) => [styles.secondary, pressed && { opacity: 0.6 }, style]}>
-      {icon && <Ionicons name={icon} size={20} color={colors.ink} />}
-      <Text style={styles.secondaryText}>{title}</Text>
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="button"
+      style={({ pressed }) => [styles.button, styles.secondary, pressed && styles.pressed, style]}
+    >
+      {icon && <Ionicons name={icon} size={20} color={colors.text} />}
+      <Text style={[styles.buttonText, { color: colors.text }]}>{title}</Text>
     </Pressable>
   );
 }
 
 export function SectionTitle({ children }: { children: string }) {
+  return <Text style={styles.section}>{children}</Text>;
+}
+
+/** A figure in mono with its label underneath. */
+export function Stat({
+  label,
+  value,
+  color,
+  large,
+  palette = colors,
+}: { label: string; value: string; color?: string; large?: boolean } & Paletted) {
   return (
-    <View style={styles.section}>
-      <Text style={styles.sectionText}>{children}</Text>
+    <View style={styles.stat}>
+      <Text style={[styles.statValue, large && styles.statValueLarge, { color: color ?? palette.text }]}>{value}</Text>
+      <Text style={[styles.statLabel, { color: palette.muted }]}>{label}</Text>
     </View>
   );
 }
 
-/** Segmented bar like the habit progress in the reference: `filled` of `total` blocks. */
+/** `filled` of `total` blocks, like a terminal progress bar. */
 export function SegmentBar({ filled, total }: { filled: number; total: number }) {
   return (
-    <View style={styles.segBar}>
+    <View style={styles.segmentBar}>
       {Array.from({ length: total }, (_, i) => (
-        <View
-          key={i}
-          style={[
-            styles.seg,
-            i < filled && styles.segOn,
-            i === 0 && styles.segFirst,
-            i === total - 1 && styles.segLast,
-          ]}
-        />
+        <View key={i} style={[styles.segment, i < filled && styles.segmentOn]} />
       ))}
     </View>
   );
 }
 
-export const styles = themed(() =>
+/** Backdrop and surface shared by the bottom sheets. */
+export const sheetStyles = themed(() =>
   StyleSheet.create({
-    pill: {
-      backgroundColor: colors.ink,
-      borderRadius: radius.pill,
-      paddingHorizontal: 22,
-      paddingVertical: 9,
-      minWidth: 150,
-      alignItems: 'center',
+    backdrop: { flex: 1, justifyContent: 'flex-end', backgroundColor: colors.backdrop },
+    sheet: {
+      maxHeight: '90%',
+      backgroundColor: colors.bg,
+      borderTopLeftRadius: radius.m,
+      borderTopRightRadius: radius.m,
+      borderWidth: 1,
+      borderBottomWidth: 0,
+      borderColor: colors.border,
+      paddingTop: space.m,
+      paddingBottom: space.xl,
     },
-    pillInverted: { backgroundColor: colors.onInk },
-    pillText: { ...type.pill, color: colors.onInk },
-    pillTextInverted: { color: colors.ink },
-    header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 20 },
-    headerSide: { width: 52 },
-    round: {
-      width: 46,
-      height: 46,
-      borderRadius: 23,
-      borderWidth: 2,
-      borderColor: colors.ink,
+  }),
+);
+
+const styles = themed(() =>
+  StyleSheet.create({
+    pressed: { opacity: 0.7 },
+    disabled: { opacity: 0.4 },
+    header: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: space.m, gap: space.s, minHeight: TOUCH },
+    headerSide: { width: TOUCH },
+    headerTitle: { flex: 1, height: TOUCH, justifyContent: 'center' },
+    headerTitleBoxed: {
+      backgroundColor: colors.bg,
+      borderRadius: radius.s,
+      borderWidth: 1,
+      borderColor: colors.border,
+    },
+    headerText: { ...font.strong, fontSize: size.m, textAlign: 'center' },
+    iconButton: {
+      width: TOUCH,
+      height: TOUCH,
+      borderRadius: radius.s,
+      borderWidth: 1,
       alignItems: 'center',
       justifyContent: 'center',
-      backgroundColor: colors.card,
     },
-    roundInverted: { borderColor: colors.onInk, backgroundColor: 'transparent' },
-    card: {
-      backgroundColor: colors.card,
-      borderRadius: radius.card,
-      borderWidth: 1.5,
-      borderStyle: 'dotted',
-      borderColor: colors.dots,
-      padding: 16,
+    panel: {
+      backgroundColor: colors.bg,
+      borderRadius: radius.m,
+      borderWidth: 1,
+      borderColor: colors.border,
+      padding: space.m,
     },
-    primary: {
+    button: {
       flexDirection: 'row',
-      gap: 10,
-      height: 58,
-      borderRadius: radius.button,
-      backgroundColor: colors.ink,
+      gap: space.s,
+      height: 48,
+      paddingHorizontal: space.m,
+      borderRadius: radius.s,
+      borderWidth: 1,
       alignItems: 'center',
       justifyContent: 'center',
     },
-    primaryText: { color: colors.onInk, fontSize: 17, fontWeight: '800', letterSpacing: 0.5 },
-    secondary: {
-      flexDirection: 'row',
-      gap: 8,
-      height: 52,
-      borderRadius: radius.button,
-      borderWidth: 1.5,
-      borderStyle: 'dotted',
-      borderColor: colors.dots,
-      backgroundColor: colors.card,
-      alignItems: 'center',
-      justifyContent: 'center',
-    },
-    secondaryText: { color: colors.ink, fontSize: 16, fontWeight: '700' },
-    section: { borderBottomWidth: 1.5, borderStyle: 'dotted', borderColor: colors.dots, paddingBottom: 8 },
-    sectionText: { ...type.h2, color: colors.ink },
-    segBar: { flexDirection: 'row', height: 12, width: 150 },
-    seg: { flex: 1, borderWidth: 1.5, borderColor: colors.ink, borderLeftWidth: 0, backgroundColor: colors.card },
-    segOn: { backgroundColor: colors.ink },
-    segFirst: { borderLeftWidth: 1.5, borderTopLeftRadius: 6, borderBottomLeftRadius: 6 },
-    segLast: { borderTopRightRadius: 6, borderBottomRightRadius: 6 },
+    secondary: { backgroundColor: colors.bg, borderColor: colors.border },
+    buttonText: { ...font.strong, fontSize: size.m },
+    section: { ...font.strong, fontSize: size.s, color: colors.muted },
+    stat: { alignItems: 'center', gap: space.half },
+    statValue: { ...font.monoStrong, fontSize: size.l },
+    statValueLarge: { fontSize: size.xl },
+    statLabel: { ...font.regular, fontSize: size.xs },
+    segmentBar: { flexDirection: 'row', gap: space.half },
+    segment: { width: 12, height: 8, borderRadius: 2, backgroundColor: colors.border },
+    segmentOn: { backgroundColor: colors.accent },
   }),
 );

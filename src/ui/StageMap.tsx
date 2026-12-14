@@ -13,7 +13,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import type { LatLon } from '../core/geo';
 import type { Pacenote } from '../core/pacenotes';
 import type { Path } from '../core/path';
-import { colors, mapStyle, themed } from './theme';
+import { colors, font, mapStyle, size, themed, TOUCH } from './theme';
 
 interface Props {
   stops: LatLon[];
@@ -50,6 +50,11 @@ function stopLabel(i: number, count: number) {
   if (i === 0) return 'A';
   if (i === count - 1 && count > 1) return 'B';
   return String(i);
+}
+
+/** Start or finish, as opposed to a stop in between. */
+function isEnd(i: number, count: number) {
+  return i === 0 || i === count - 1;
 }
 
 export function StageMap({
@@ -160,13 +165,13 @@ export function StageMap({
           id="alt-casing"
           type="line"
           layout={{ 'line-join': 'round', 'line-cap': 'round' }}
-          paint={{ 'line-color': colors.card, 'line-width': 8 }}
+          paint={{ 'line-color': colors.bg, 'line-width': 8 }}
         />
         <Layer
           id="alt-line"
           type="line"
           layout={{ 'line-join': 'round', 'line-cap': 'round' }}
-          paint={{ 'line-color': '#6E6E6E', 'line-width': 5 }}
+          paint={{ 'line-color': colors.inactive, 'line-width': 5 }}
         />
       </GeoJSONSource>
       <GeoJSONSource id="route" data={line}>
@@ -174,13 +179,13 @@ export function StageMap({
           id="route-casing"
           type="line"
           layout={{ 'line-join': 'round', 'line-cap': 'round' }}
-          paint={{ 'line-color': colors.card, 'line-width': 9 }}
+          paint={{ 'line-color': colors.bg, 'line-width': 9 }}
         />
         <Layer
           id="route-line"
           type="line"
           layout={{ 'line-join': 'round', 'line-cap': 'round' }}
-          paint={{ 'line-color': colors.ink, 'line-width': 5 }}
+          paint={{ 'line-color': colors.accent, 'line-width': 5 }}
         />
       </GeoJSONSource>
       <GeoJSONSource id="notes" data={notePoints}>
@@ -190,9 +195,9 @@ export function StageMap({
           minzoom={12}
           paint={{
             'circle-radius': 11,
-            'circle-color': ['case', ['==', ['get', 'tight'], 1], colors.danger, colors.card],
-            'circle-stroke-color': colors.ink,
-            'circle-stroke-width': 1.5,
+            'circle-color': ['case', ['==', ['get', 'tight'], 1], colors.danger, colors.bg],
+            'circle-stroke-color': colors.text,
+            'circle-stroke-width': 1,
           }}
         />
         <Layer
@@ -206,7 +211,7 @@ export function StageMap({
             'text-allow-overlap': true,
             'text-ignore-placement': true,
           }}
-          paint={{ 'text-color': ['case', ['==', ['get', 'tight'], 1], colors.onDanger, colors.ink] }}
+          paint={{ 'text-color': ['case', ['==', ['get', 'tight'], 1], colors.onDanger, colors.text] }}
         />
       </GeoJSONSource>
       {stops.map((p, i) => (
@@ -218,10 +223,12 @@ export function StageMap({
           onDragEnd={(e) => onMoveStop?.(i, toLatLon(e.nativeEvent.lngLat))}
           onPress={() => onLongPressStop?.(i)}
         >
-          <View style={[styles.stop, i === 0 && styles.stopStart, i === stops.length - 1 && i > 0 && styles.stopEnd]}>
-            <Text style={[styles.stopText, (i === 0 || (i === stops.length - 1 && i > 0)) && styles.stopTextInk]}>
-              {stopLabel(i, stops.length)}
-            </Text>
+          <View style={styles.stopTouch}>
+            <View style={[styles.stop, isEnd(i, stops.length) && styles.stopEnd]}>
+              <Text style={[styles.stopText, isEnd(i, stops.length) && styles.stopTextEnd]}>
+                {stopLabel(i, stops.length)}
+              </Text>
+            </View>
           </View>
         </ViewAnnotation>
       ))}
@@ -231,19 +238,19 @@ export function StageMap({
 
 const styles = themed(() =>
   StyleSheet.create({
+    stopTouch: { width: TOUCH, height: TOUCH, alignItems: 'center', justifyContent: 'center' },
     stop: {
       width: 32,
       height: 32,
       borderRadius: 16,
-      backgroundColor: colors.card,
-      borderColor: colors.ink,
-      borderWidth: 2,
+      backgroundColor: colors.bg,
+      borderColor: colors.accent,
+      borderWidth: 1,
       alignItems: 'center',
       justifyContent: 'center',
     },
-    stopStart: { backgroundColor: colors.ink },
-    stopEnd: { backgroundColor: colors.ink },
-    stopText: { color: colors.ink, fontWeight: '900', fontSize: 13 },
-    stopTextInk: { color: colors.onInk },
+    stopEnd: { backgroundColor: colors.accent },
+    stopText: { ...font.monoStrong, color: colors.text, fontSize: size.s },
+    stopTextEnd: { color: colors.onAccent },
   }),
 );

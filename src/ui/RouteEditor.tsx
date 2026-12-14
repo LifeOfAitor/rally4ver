@@ -23,8 +23,8 @@ import { currentLocation } from '../data/location';
 import { saveStage, type Stage, type StageSource, updateStage } from '../data/stageStore';
 import { ImportLinkSheet } from './ImportLinkSheet';
 import { StageMap } from './StageMap';
-import { Header, PrimaryButton, RoundButton } from './kit';
-import { colors, radius, themed } from './theme';
+import { Header, IconButton, PrimaryButton, Stat } from './kit';
+import { colors, font, radius, size, space, themed, TOUCH } from './theme';
 import { insertStop, reverseStops } from '../core/stops';
 import { useRouteDraft } from './useRouteDraft';
 
@@ -125,21 +125,22 @@ export function RouteEditor({ stage, onDone }: Props) {
         onLongPressStop={removeStop}
       />
 
-      <View style={[styles.top, { paddingTop: insets.top + 8 }]} pointerEvents="box-none">
+      <View style={[styles.top, { paddingTop: insets.top + space.s }]} pointerEvents="box-none">
         <Header
+          boxed
           title={stage ? 'Editar tramo' : 'Nuevo tramo'}
-          left={<RoundButton icon="chevron-back" label="Volver" onPress={() => onDone()} />}
+          left={<IconButton icon="chevron-back" label="Volver" onPress={() => onDone()} />}
           right={
-            <RoundButton icon="link" label="Importar enlace de Google Maps o Waze" onPress={() => setImporting(true)} />
+            <IconButton icon="link" label="Importar enlace de Google Maps o Waze" onPress={() => setImporting(true)} />
           }
         />
         <View style={styles.hintWrap} pointerEvents="none">
           <Text style={styles.hintText}>{hint}</Text>
         </View>
         <View style={styles.tools} pointerEvents="box-none">
-          <RoundButton icon="locate" label="Salir desde mi ubicación" onPress={useMyLocation} />
+          <IconButton icon="locate" label="Salir desde mi ubicación" onPress={useMyLocation} />
           {stops.length >= 2 && (
-            <RoundButton
+            <IconButton
               icon="swap-vertical"
               label="Invertir salida y llegada"
               onPress={() => setStops(reverseStops(stops))}
@@ -154,7 +155,7 @@ export function RouteEditor({ stage, onDone }: Props) {
         pointerEvents="box-none"
       >
         <View style={{ flex: 1 }} pointerEvents="none" />
-        <View style={[styles.sheet, { paddingBottom: insets.bottom + 16, minHeight: SHEET_HEIGHT }]}>
+        <View style={[styles.sheet, { paddingBottom: insets.bottom + space.m, minHeight: SHEET_HEIGHT }]}>
           <View style={styles.statsRow}>
             <Stat label="distancia" value={route ? formatKm(route.distance) : '—'} />
             <Stat label="notas" value={route ? String(notes.length) : '—'} />
@@ -162,28 +163,26 @@ export function RouteEditor({ stage, onDone }: Props) {
               label="muy cerradas"
               value={route ? String(notes.filter((n) => n.hairpin || n.grade <= 2).length) : '—'}
             />
-            {loading && <ActivityIndicator color={colors.ink} />}
+            {loading && <ActivityIndicator color={colors.accent} />}
           </View>
           {error && <Text style={styles.error}>{error}</Text>}
           {(routes.length > 1 || searching) && (
             <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips}>
               {routes.map((r, i) => (
                 <Pressable key={i} style={[styles.alt, i === selected && styles.altOn]} onPress={() => select(i)}>
-                  {labels[i].badge && (
-                    <Text style={[styles.badge, i === selected && styles.badgeOn]}>{labels[i].badge}</Text>
-                  )}
-                  <Text style={[styles.altTitle, i === selected && styles.altTextOn]}>
+                  {labels[i].badge && <Text style={styles.badge}>{labels[i].badge}</Text>}
+                  <Text style={styles.altTitle}>
                     {formatKm(r.distance)}
                     {Number.isFinite(r.duration) ? ` · ${Math.round(r.duration / 60)} min` : ''}
                   </Text>
-                  <Text style={[styles.altSummary, i === selected && styles.altTextOn]} numberOfLines={1}>
+                  <Text style={styles.altSummary} numberOfLines={1}>
                     {labels[i].curves} curvas · {r.summary || `Ruta ${i + 1}`}
                   </Text>
                 </Pressable>
               ))}
               {searching && (
                 <View style={[styles.alt, styles.searching]}>
-                  <ActivityIndicator color={colors.ink} size="small" />
+                  <ActivityIndicator color={colors.accent} size="small" />
                   <Text style={styles.altSummary}>Buscando más{'\n'}carreteras…</Text>
                 </View>
               )}
@@ -207,7 +206,7 @@ export function RouteEditor({ stage, onDone }: Props) {
               placeholder="Nombre del tramo"
               placeholderTextColor={colors.muted}
             />
-            <PrimaryButton title="Guardar" onPress={save} disabled={!route || saving} style={styles.saveButton} />
+            <PrimaryButton title="Guardar" onPress={save} disabled={!route || saving} />
           </View>
         </View>
       </KeyboardAvoidingView>
@@ -224,112 +223,81 @@ export function RouteEditor({ stage, onDone }: Props) {
   );
 }
 
-function Stat({ label, value }: { label: string; value: string }) {
-  return (
-    <View>
-      <Text style={styles.statValue}>{value}</Text>
-      <Text style={styles.statLabel}>{label}</Text>
-    </View>
-  );
-}
-
 const styles = themed(() =>
   StyleSheet.create({
-    root: { flex: 1, backgroundColor: colors.page },
-    top: { position: 'absolute', left: 0, right: 0, gap: 10 },
-    hintWrap: { alignItems: 'center', paddingHorizontal: 20 },
+    root: { flex: 1, backgroundColor: colors.bg },
+    top: { position: 'absolute', left: 0, right: 0, gap: space.s },
+    hintWrap: { alignItems: 'center', paddingHorizontal: space.m },
     hintText: {
-      color: colors.ink,
-      backgroundColor: colors.card,
-      borderRadius: radius.pill,
-      borderWidth: 1.5,
-      borderStyle: 'dotted',
-      borderColor: colors.dots,
-      paddingHorizontal: 14,
-      paddingVertical: 7,
-      fontSize: 13,
-      fontWeight: '600',
+      ...font.regular,
+      color: colors.text,
+      backgroundColor: colors.bg,
+      borderRadius: radius.s,
+      borderWidth: 1,
+      borderColor: colors.border,
+      paddingHorizontal: space.m,
+      paddingVertical: space.s,
+      fontSize: size.s,
       overflow: 'hidden',
       textAlign: 'center',
     },
-    tools: { alignItems: 'flex-end', paddingHorizontal: 20, gap: 10 },
+    tools: { alignItems: 'flex-end', paddingHorizontal: space.m, gap: space.s },
     sheet: {
-      backgroundColor: colors.card,
-      borderTopLeftRadius: 28,
-      borderTopRightRadius: 28,
-      paddingTop: 18,
-      gap: 14,
-      shadowColor: '#000',
-      borderTopWidth: 1,
-      borderColor: colors.dots,
-      shadowOpacity: 0.08,
-      shadowRadius: 12,
-      shadowOffset: { width: 0, height: -4 },
-      elevation: 8,
+      backgroundColor: colors.bg,
+      borderTopLeftRadius: radius.m,
+      borderTopRightRadius: radius.m,
+      borderWidth: 1,
+      borderBottomWidth: 0,
+      borderColor: colors.border,
+      paddingTop: space.m,
+      gap: space.m,
     },
-    statsRow: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 20, gap: 26 },
-    statValue: { color: colors.ink, fontSize: 22, fontWeight: '800' },
-    statLabel: { color: colors.muted, fontSize: 12, fontWeight: '600' },
-    error: { color: colors.danger, paddingHorizontal: 20 },
-    chips: { paddingHorizontal: 20, gap: 8, alignItems: 'flex-start' },
+    statsRow: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: space.m, gap: space.l },
+    error: { ...font.regular, color: colors.danger, paddingHorizontal: space.m },
+    chips: { paddingHorizontal: space.m, gap: space.s, alignItems: 'flex-start' },
     alt: {
-      maxWidth: 230,
-      borderRadius: 16,
-      paddingHorizontal: 14,
-      paddingVertical: 9,
-      borderWidth: 1.5,
-      borderStyle: 'dotted',
-      borderColor: colors.dots,
-      backgroundColor: colors.card,
+      maxWidth: 240,
+      minHeight: TOUCH,
+      justifyContent: 'center',
+      gap: space.half,
+      borderRadius: radius.s,
+      paddingHorizontal: space.m,
+      paddingVertical: space.s,
+      borderWidth: 1,
+      borderColor: colors.border,
     },
-    altOn: { backgroundColor: colors.ink, borderStyle: 'solid', borderColor: colors.ink },
-    badge: {
-      alignSelf: 'flex-start',
-      fontSize: 10,
-      fontWeight: '800',
-      letterSpacing: 0.5,
-      color: colors.onInk,
-      backgroundColor: colors.ink,
-      borderRadius: radius.pill,
-      overflow: 'hidden',
-      paddingHorizontal: 8,
-      paddingVertical: 2,
-      marginBottom: 4,
-    },
-    badgeOn: { color: colors.ink, backgroundColor: colors.onInk },
-    searching: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-    altTitle: { color: colors.ink, fontWeight: '800', fontSize: 15 },
-    altSummary: { color: colors.muted, fontSize: 12, marginTop: 2 },
-    altTextOn: { color: colors.onInk },
+    altOn: { borderColor: colors.accent },
+    badge: { ...font.strong, fontSize: size.xs, color: colors.accent },
+    searching: { flexDirection: 'row', alignItems: 'center', gap: space.s },
+    altTitle: { ...font.monoStrong, color: colors.text, fontSize: size.s },
+    altSummary: { ...font.regular, color: colors.muted, fontSize: size.xs },
     chip: {
-      borderRadius: radius.pill,
-      paddingHorizontal: 12,
-      paddingVertical: 6,
-      borderWidth: 1.5,
-      borderStyle: 'dotted',
-      borderColor: colors.dots,
+      borderRadius: radius.s,
+      paddingHorizontal: space.s,
+      paddingVertical: space.half,
+      borderWidth: 1,
+      borderColor: colors.border,
     },
-    chipTight: { backgroundColor: colors.danger, borderStyle: 'solid', borderColor: colors.danger },
-    chipText: { color: colors.ink, fontWeight: '800', fontSize: 13 },
+    chipTight: { backgroundColor: colors.danger, borderColor: colors.danger },
+    chipText: { ...font.monoStrong, color: colors.text, fontSize: size.xs },
     chipTextTight: { color: colors.onDanger },
-    saveRow: { flexDirection: 'row', gap: 10, paddingHorizontal: 20 },
+    saveRow: { flexDirection: 'row', gap: space.s, paddingHorizontal: space.m },
     nameInput: {
+      ...font.regular,
       flex: 1,
-      height: 54,
-      color: colors.ink,
-      backgroundColor: colors.card,
-      borderRadius: radius.button,
-      borderWidth: 1.5,
-      borderStyle: 'dotted',
-      borderColor: colors.dots,
-      paddingHorizontal: 16,
-      fontSize: 16,
+      height: 48,
+      color: colors.text,
+      backgroundColor: colors.surface,
+      borderRadius: radius.s,
+      borderWidth: 1,
+      borderColor: colors.border,
+      paddingHorizontal: space.m,
+      fontSize: size.m,
     },
-    saveButton: { height: 54, paddingHorizontal: 22 },
   }),
 );
 
-/** Curves per route and "MÁS RÁPIDA" / "MÁS CURVAS" badges to compare them at a glance. */
+/** Curves per route and "Más rápida" / "Más curvas" badges to compare them at a glance. */
 function routeLabels(routes: RoutedRoute[]): { curves: number; badge: string | null }[] {
   const curves = routes.map((r) => (r.coordinates.length > 1 ? generatePacenotes(buildPath(r.coordinates)).length : 0));
   if (routes.length < 2) return curves.map((c) => ({ curves: c, badge: null }));
@@ -339,6 +307,6 @@ function routeLabels(routes: RoutedRoute[]): { curves: number; badge: string | n
   const curviest = perKm.indexOf(Math.max(...perKm));
   return curves.map((c, i) => ({
     curves: c,
-    badge: i === curviest ? 'MÁS CURVAS' : i === fastest ? 'MÁS RÁPIDA' : null,
+    badge: i === curviest ? 'Más curvas' : i === fastest ? 'Más rápida' : null,
   }));
 }
