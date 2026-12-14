@@ -106,13 +106,15 @@ export const TOUCH = 44;
 
 /** Data (notes, km, times) is set in the system mono font; everything else in the system sans. */
 const MONO = Platform.select({ ios: 'ui-monospace', default: 'monospace' });
+/** Android's mono font has no 600 weight and draws it as regular; 700 gives the same look. */
+const MONO_STRONG = Platform.select({ ios: '600', default: '700' } as const);
 
 /** Two families (sans, mono) and two weights (400, 600). */
 export const font = {
   regular: { fontWeight: '400' },
   strong: { fontWeight: '600' },
   mono: { fontFamily: MONO, fontWeight: '400' },
-  monoStrong: { fontFamily: MONO, fontWeight: '600' },
+  monoStrong: { fontFamily: MONO, fontWeight: MONO_STRONG },
 } as const;
 
 /** OpenStreetMap vector tiles (OpenFreeMap) matching the current theme. */
