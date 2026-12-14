@@ -34,15 +34,18 @@ export function ImportLinkSheet({ visible, onClose, onImported }: Props) {
   // Prefill with a link from the clipboard, the usual way to bring a route over.
   // Android only: on iOS reading the clipboard shows a "paste" prompt every time.
   useEffect(() => {
-    if (!visible) return;
-    setError(null);
-    if (Platform.OS !== 'android') return;
+    if (!visible || Platform.OS !== 'android') return;
     Clipboard.getStringAsync()
       .then((clip) => {
         if (clip && extractUrl(clip)) setText(clip);
       })
       .catch(() => {});
   }, [visible]);
+
+  function close() {
+    setError(null);
+    onClose();
+  }
 
   async function submit() {
     setBusy(true);
@@ -53,7 +56,7 @@ export function ImportLinkSheet({ visible, onClose, onImported }: Props) {
       const stops = await resolveStops(request, here);
       onImported(stops, request.source, request.preferredAlternative);
       setText('');
-      onClose();
+      close();
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
     } finally {
@@ -62,9 +65,9 @@ export function ImportLinkSheet({ visible, onClose, onImported }: Props) {
   }
 
   return (
-    <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
+    <Modal visible={visible} transparent animationType="slide" onRequestClose={close}>
       <KeyboardAvoidingView style={styles.backdrop} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-        <Pressable style={StyleSheet.absoluteFill} onPress={onClose} />
+        <Pressable style={StyleSheet.absoluteFill} onPress={close} />
         <View style={styles.sheet}>
           <Header title="Importar ruta" />
           <Text style={styles.help}>
