@@ -254,7 +254,7 @@ const styles = themed(() =>
     },
     statsRow: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: space.m, gap: space.l },
     error: { ...font.regular, color: colors.danger, paddingHorizontal: space.m },
-    chips: { paddingHorizontal: space.m, gap: space.s, alignItems: 'stretch' },
+    chips: { paddingHorizontal: space.m, gap: space.s, alignItems: 'flex-start' },
     alt: {
       maxWidth: 240,
       minHeight: TOUCH,
