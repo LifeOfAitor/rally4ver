@@ -142,6 +142,8 @@ export function StageMap({
     <Map
       style={StyleSheet.absoluteFill}
       mapStyle={mapStyle()}
+      // The default surface view leaves black bands behind Android's system bars once the map closes.
+      androidView="texture"
       compass={false}
       logo={false}
       touchPitch={false}
