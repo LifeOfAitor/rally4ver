@@ -11,11 +11,12 @@ UI language: Spanish. Use at the user's own responsibility; always show a safety
 ```bash
 npm test                 # Jest unit tests (pure logic in src/core)
 npm run typecheck        # tsc --noEmit
+npm run lint             # ESLint (eslint-config-expo); warnings also fail
 npx expo install <pkg>   # ALWAYS use instead of npm install — picks SDK-compatible versions
 npm run android / ios    # dev client build (Expo Go does not work: background location, MapLibre)
 ```
 
-Run `npm test` and `npm run typecheck` before declaring work done. Build/test instructions for release builds and simulated drives: see RadarMoto's CLAUDE.md (same tooling).
+Run `npm test`, `npm run typecheck` and `npm run lint` before declaring work done. CI (`.github/workflows/ci.yml`) runs the three on every PR and on `main`; merge only when it is green. Build/test instructions for release builds and simulated drives: see RadarMoto's CLAUDE.md (same tooling).
 
 ## Architecture
 
