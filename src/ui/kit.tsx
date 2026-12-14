@@ -11,19 +11,22 @@ interface Paletted {
   palette?: Palette;
 }
 
-/** Header row: icon button left, title, icon button right. */
+/** Header row: icon button left, title, icon button right. `boxed` gives the title a background, to go over a map. */
 export function Header({
   title,
   left,
   right,
+  boxed,
   palette = colors,
-}: { title: string; left?: ReactNode; right?: ReactNode } & Paletted) {
+}: { title: string; left?: ReactNode; right?: ReactNode; boxed?: boolean } & Paletted) {
   return (
     <View style={styles.header}>
       <View style={styles.headerSide}>{left}</View>
-      <Text style={[styles.headerTitle, { color: palette.text }]} numberOfLines={1} accessibilityRole="header">
-        {title}
-      </Text>
+      <View style={[styles.headerTitle, boxed && styles.headerTitleBoxed]}>
+        <Text style={[styles.headerText, { color: palette.text }]} numberOfLines={1} accessibilityRole="header">
+          {title}
+        </Text>
+      </View>
       <View style={styles.headerSide}>{right}</View>
     </View>
   );
@@ -159,7 +162,14 @@ const styles = themed(() =>
     disabled: { opacity: 0.4 },
     header: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: space.m, gap: space.s, minHeight: TOUCH },
     headerSide: { width: TOUCH },
-    headerTitle: { ...font.strong, flex: 1, fontSize: size.m, textAlign: 'center' },
+    headerTitle: { flex: 1, height: TOUCH, justifyContent: 'center' },
+    headerTitleBoxed: {
+      backgroundColor: colors.bg,
+      borderRadius: radius.s,
+      borderWidth: 1,
+      borderColor: colors.border,
+    },
+    headerText: { ...font.strong, fontSize: size.m, textAlign: 'center' },
     iconButton: {
       width: TOUCH,
       height: TOUCH,

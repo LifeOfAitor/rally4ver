@@ -127,6 +127,7 @@ export function RouteEditor({ stage, onDone }: Props) {
 
       <View style={[styles.top, { paddingTop: insets.top + space.s }]} pointerEvents="box-none">
         <Header
+          boxed
           title={stage ? 'Editar tramo' : 'Nuevo tramo'}
           left={<IconButton icon="chevron-back" label="Volver" onPress={() => onDone()} />}
           right={
